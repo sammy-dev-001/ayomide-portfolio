@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { Github, Linkedin, Mail, ArrowDown, ChevronRight } from 'lucide-react';
-import { PERSONAL } from '../data/portfolio';
+import { PERSONAL, PROJECTS } from '../data/portfolio';
 
 // ─── Magnetic Hook ────────────────────────────────────────────────────────────
 function useMagnetic(strength = 0.25) {
@@ -22,21 +22,44 @@ function useMagnetic(strength = 0.25) {
   return { ref, onMouseMove: handleMouseMove, onMouseLeave: handleMouseLeave };
 }
 
+function XIcon({ size = 18 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 4l16 16" />
+      <path d="M20 4L4 20" />
+    </svg>
+  );
+}
+
 // ─── Right Column: Abstract Device Frame ─────────────────────────────────────
-function DeviceFrame() {
+function DeviceFrame({ onCmdOpen }) {
   const chips = [
     { label: 'React Native', top: '8%', left: '-4%', rotate: '-2deg' },
     { label: 'Socket.io', top: '20%', right: '-3%', rotate: '2deg' },
-    { label: 'Framer Motion', bottom: '26%', left: '-3%', rotate: '1.5deg' },
+    { label: 'Next.js 16', bottom: '26%', left: '-3%', rotate: '1.5deg' },
     { label: 'TypeScript', bottom: '12%', right: '-2%', rotate: '-1.5deg' },
   ];
 
   const codeLines = [
-    { text: 'const portfolio = {', accent: false },
-    { text: '  engineer: "Ayomide Daniyan",', accent: false },
-    { text: '  location: "Lagos, NG",', accent: false },
-    { text: '  stack: ["React", "Next.js", "Node.js"],', accent: false },
-    { text: '  status: "Available for roles",', accent: true, status: true },
+    { text: 'const engineer = {', accent: false },
+    { text: `  name: "${PERSONAL.name}",`, accent: false },
+    { text: `  base: "${PERSONAL.locationShort}",`, accent: false },
+    { text: `  shipped: "${PROJECTS.length} flagship builds",`, accent: false },
+    {
+      text: `  status: "${PERSONAL.available ? 'Available for roles' : 'Booked'}",`,
+      accent: true,
+      status: PERSONAL.available,
+    },
     { text: '};', accent: false },
   ];
 
@@ -71,9 +94,12 @@ function DeviceFrame() {
           <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#FF5F57' }} />
           <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#FFBD2E' }} />
           <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#28C840' }} />
-          {/* URL bar */}
-          <div
-            className="flex-1 ml-2 h-5 rounded flex items-center px-2.5 transition-colors duration-300"
+          {/* Interactive URL bar -> triggers Command Palette */}
+          <button
+            type="button"
+            onClick={onCmdOpen}
+            aria-label="Open command palette"
+            className="flex-1 ml-2 h-5 rounded flex items-center justify-between px-2.5 transition-colors duration-150 cursor-pointer"
             style={{
               background: 'var(--surface-subtle)',
               border: '1px solid var(--border)',
@@ -82,7 +108,10 @@ function DeviceFrame() {
             <span className="font-mono text-[10px] tracking-tight" style={{ color: 'var(--muted)' }}>
               ayomide.dev/craft
             </span>
-          </div>
+            <span className="font-mono text-[9px] opacity-65" style={{ color: 'var(--accent)' }}>
+              ⌘K
+            </span>
+          </button>
         </div>
 
         {/* Code body */}
@@ -214,7 +243,7 @@ export default function Hero({ onCopyEmail, onCmdOpen }) {
               className="font-mono text-[10px] sm:text-[11px] tracking-wider uppercase"
               style={{ color: 'var(--muted)' }}
             >
-              LAGOS, NG • 6.5244° N, 3.3792° E
+              {PERSONAL.locationShort} • {PERSONAL.coords}
             </span>
 
             <span className="hidden sm:inline" style={{ color: 'var(--border-strong)' }}>
@@ -229,20 +258,29 @@ export default function Hero({ onCopyEmail, onCmdOpen }) {
                   border: '1px solid var(--border-strong)',
                   background: 'var(--surface)',
                 }}
-                title="Ayomide Daniyan"
+                title={PERSONAL.name}
               >
                 <img
-                  src="/images/ayomide.jpg"
-                  alt="Ayomide Daniyan"
+                  src="/images/ayomide.jpg?v=2"
+                  alt={PERSONAL.name}
                   className="w-full h-full object-cover"
-                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  style={{
+                    objectPosition: '74% 30%',
+                    transform: 'scale(1.45)',
+                    transformOrigin: '74% 34%',
+                  }}
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
                 />
               </div>
 
-              <span className="status-pill text-[10px] sm:text-xs">
-                <span className="status-dot" />
-                <span>Available for freelance &amp; engineering roles</span>
-              </span>
+              {PERSONAL.available && (
+                <span className="status-pill text-[10px] sm:text-xs">
+                  <span className="status-dot" />
+                  <span>{PERSONAL.status}</span>
+                </span>
+              )}
             </div>
           </div>
 
@@ -251,35 +289,35 @@ export default function Hero({ onCopyEmail, onCmdOpen }) {
             className="font-extrabold tracking-tighter leading-[1.04] mb-6"
             style={{ color: 'var(--ink)' }}
           >
-            <span
-              className="hero-line block text-[clamp(2.35rem,6.8vw,5.2rem)] font-sans"
-              style={{ letterSpacing: '-0.03em' }}
-            >
-              Engineering
-            </span>
-
-            <span
-              className="hero-line block text-[clamp(2.15rem,6.2vw,4.8rem)]"
-              style={{ letterSpacing: '-0.03em' }}
-            >
-              <em
-                className="font-serif-italic font-normal mr-2.5 transition-colors duration-300"
-                style={{
-                  color: 'var(--accent)',
-                  fontStyle: 'italic',
-                }}
+            {PERSONAL.headlineLines.map((segments, lineIdx) => (
+              <span
+                key={lineIdx}
+                className={`hero-line block ${lineIdx === 0
+                  ? 'text-[clamp(2.35rem,6.8vw,5.2rem)] font-sans'
+                  : 'text-[clamp(2.15rem,6.2vw,4.8rem)]'
+                  }`}
+                style={{ letterSpacing: '-0.03em' }}
               >
-                high-craft
-              </em>
-              <span className="font-sans font-extrabold">web products</span>
-            </span>
-
-            <span
-              className="hero-line block text-[clamp(2.15rem,6.2vw,4.8rem)] font-sans"
-              style={{ letterSpacing: '-0.03em' }}
-            >
-              &amp; interactive systems.
-            </span>
+                {segments.map((seg, segIdx) => (
+                  <span key={segIdx}>
+                    {segIdx > 0 && ' '}
+                    {seg.italic ? (
+                      <em
+                        className="font-serif-italic font-normal mr-1.5 transition-colors duration-300"
+                        style={{
+                          color: 'var(--accent)',
+                          fontStyle: 'italic',
+                        }}
+                      >
+                        {seg.text}
+                      </em>
+                    ) : (
+                      <span className="font-sans font-extrabold">{seg.text}</span>
+                    )}
+                  </span>
+                ))}
+              </span>
+            ))}
           </h1>
 
           {/* 3. GROUNDED SUBCOPY */}
@@ -288,9 +326,7 @@ export default function Hero({ onCopyEmail, onCmdOpen }) {
               className="text-sm sm:text-base font-normal max-w-xl leading-relaxed"
               style={{ color: 'var(--muted)' }}
             >
-              Computer Science undergraduate at Lagos State University building high-velocity
-              frontends, real-time multiplayer systems, and full-stack software with relentless
-              craft and architectural discipline.
+              {PERSONAL.bio}
             </p>
           </div>
 
@@ -321,40 +357,61 @@ export default function Hero({ onCopyEmail, onCmdOpen }) {
 
           {/* 5. ICON LINKS ROW (All min 44px touch targets) */}
           <div className="hero-line flex items-center gap-3">
-            <a
-              href={PERSONAL.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub Profile (sammy-dev-001)"
-              className="touch-target rounded p-2.5 transition-colors duration-150"
-              style={{
-                color: 'var(--muted)',
-                border: '1px solid var(--border)',
-                background: 'var(--surface)',
-              }}
-            >
-              <Github size={18} strokeWidth={1.75} />
-            </a>
+            {PERSONAL.github && (
+              <a
+                href={PERSONAL.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`GitHub Profile (${PERSONAL.githubHandle})`}
+                className="touch-target rounded p-2.5 transition-colors duration-150 hover:border-accent"
+                style={{
+                  color: 'var(--muted)',
+                  border: '1px solid var(--border)',
+                  background: 'var(--surface)',
+                }}
+              >
+                <Github size={18} strokeWidth={1.75} />
+              </a>
+            )}
 
-            <a
-              href={PERSONAL.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn Profile (Ayomide Daniyan)"
-              className="touch-target rounded p-2.5 transition-colors duration-150"
-              style={{
-                color: 'var(--muted)',
-                border: '1px solid var(--border)',
-                background: 'var(--surface)',
-              }}
-            >
-              <Linkedin size={18} strokeWidth={1.75} />
-            </a>
+            {PERSONAL.linkedin && (
+              <a
+                href={PERSONAL.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`LinkedIn Profile (${PERSONAL.name})`}
+                className="touch-target rounded p-2.5 transition-colors duration-150 hover:border-accent"
+                style={{
+                  color: 'var(--muted)',
+                  border: '1px solid var(--border)',
+                  background: 'var(--surface)',
+                }}
+              >
+                <Linkedin size={18} strokeWidth={1.75} />
+              </a>
+            )}
+
+            {PERSONAL.twitter && (
+              <a
+                href={PERSONAL.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`X Profile (${PERSONAL.name})`}
+                className="touch-target rounded p-2.5 transition-colors duration-150 hover:border-accent"
+                style={{
+                  color: 'var(--muted)',
+                  border: '1px solid var(--border)',
+                  background: 'var(--surface)',
+                }}
+              >
+                <XIcon size={17} />
+              </a>
+            )}
 
             <button
               onClick={onCopyEmail}
               aria-label="Copy Email address to clipboard"
-              className="touch-target rounded p-2.5 transition-colors duration-150 cursor-pointer"
+              className="touch-target rounded p-2.5 transition-colors duration-150 cursor-pointer hover:border-accent"
               style={{
                 color: 'var(--muted)',
                 border: '1px solid var(--border)',
@@ -368,7 +425,7 @@ export default function Hero({ onCopyEmail, onCmdOpen }) {
 
         {/* RIGHT COLUMN: Interactive Device Preview (Hidden on small mobile, visible on tablet/desktop) */}
         <div className="hidden md:flex flex-1 lg:w-[42%] justify-center items-center mt-12 lg:mt-0">
-          <DeviceFrame />
+          <DeviceFrame onCmdOpen={onCmdOpen} />
         </div>
       </div>
     </section>

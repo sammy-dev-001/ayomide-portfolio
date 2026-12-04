@@ -31,13 +31,17 @@ npm run preview
 
 ```
 ayomide-portfolio/
+├── api/
+│   └── contact.js            # Vercel serverless contact endpoint (Web3Forms)
 ├── public/
 │   └── guitar.html           # Embedded Canvas & Web Audio API synthesizer
 ├── src/
 │   ├── components/
 │   │   ├── TopBar.jsx         # Fixed precision navigation, Lagos WAT clock, ⌘K trigger
 │   │   ├── Hero.jsx           # Editorial headline, GSAP reveals, device frame preview
-│   │   ├── Works.jsx          # Asymmetric editorial grid of 5 flagship projects
+│   │   ├── Works.jsx          # Asymmetric editorial grid of flagship projects
+│   │   ├── ProjectMedia.jsx   # Project reference image with schematic fallback
+│   │   ├── ProjectPreviews.jsx# Schematic fallback previews for cards & drawers
 │   │   ├── CaseStudyDrawer.jsx# Slide-in deep-dive panel with problem, architecture, stack
 │   │   ├── Stack.jsx          # Swiss spec sheet (capabilities, tools, motion, data)
 │   │   ├── Proof.jsx          # Bento grid: LASU Hackathon, GDG, TDD, Audio Easter Egg
@@ -55,6 +59,9 @@ ayomide-portfolio/
 │   ├── index.css              # Tailored design system tokens & noise overlay
 │   └── main.jsx               # React DOM entry point
 ├── index.html                 # Google Fonts preconnect & metadata
+├── vercel.json                # SPA fallback, API routing, cache headers
+├── CHANGELOG.md               # Changes and outstanding project work
+├── .env.example               # Required server-side environment variables
 ├── package.json
 ├── tailwind.config.js
 └── vite.config.js
@@ -73,11 +80,32 @@ Open `src/data/portfolio.js` and update:
 twitter: 'https://x.com/your_handle',
 ```
 
+### Contact Form Endpoint (Web3Forms)
+
+The project brief form posts to `api/contact.js`, a Vercel serverless function that forwards the
+submission to Web3Forms. Create a Web3Forms access key for the destination inbox, then add it as
+`WEB3FORMS_ACCESS_KEY` in Vercel (Production and Preview) or in a local `.env.local` file:
+
+```bash
+WEB3FORMS_ACCESS_KEY=your_access_key
+```
+
+Use `vercel dev` instead of `npm run dev` when testing the endpoint locally. If the key is missing,
+the form shows an error and falls back to a prefilled `mailto:` draft.
+
 ### Adding Project Live Links or Screenshots
 Each project object in `PROJECTS` has:
 - `live`: Deployment URL (e.g., `https://rawshare-two.vercel.app/` or `https://play-rave.vercel.app`)
 - `github`: Repository link
 - `decisions`: Key engineering choices displayed in the case study drawer
+- `image`: Cover image path, e.g. `/images/projects/edufi.webp`
+- `imageAlt`: Descriptive alt text for accessibility
+- `gallery`: Optional array of individual screen paths shown in the case study drawer
+
+Cover images live in `public/images/projects/`. The individual reference screen crops used in the
+case-study drawer are in `public/images/projects/screens/`. If a project has no `image` (or the
+file fails to load), the card automatically falls back to the schematic preview in
+`ProjectPreviews.jsx`.
 
 ---
 
@@ -94,7 +122,7 @@ Each project object in `PROJECTS` has:
 ---
 
 ## 🎸 Signature Feature: Kinetic Strings & Drums
-Located in `public/guitar.html`, this 893-line zero-dependency audio synthesizer runs entirely on the browser's native **Canvas API** and **Web Audio API**:
+Located in `public/guitar.html`, this 1,025-line zero-dependency audio synthesizer runs entirely on the browser's native **Canvas API** and **Web Audio API**:
 - Physics-based damped string harmonic oscillator
 - Standard guitar tuning (E2–E4)
 - Live interactive musical staff notation

@@ -7,6 +7,9 @@ node_modules
 dist
 dist-ssr
 
+# Local source screenshots used to generate optimised project assets
+design-source/
+
 # Environment & Vercel
 .env
 .env.local

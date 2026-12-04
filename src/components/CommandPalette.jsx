@@ -9,20 +9,56 @@ import {
   Github,
   Linkedin,
   Music,
-  ArrowUpRight,
   Layers,
-  Zap,
   Command,
   Copy,
   Sun,
   Moon,
   Clock,
-  Sparkles,
+  Globe,
 } from 'lucide-react';
 import { PROJECTS, PERSONAL } from '../data/portfolio';
 import { useTheme } from '../context/ThemeContext';
 
 function buildCommands({ onCopyEmail, onGuitarOpen, onProjectOpen, theme, isAuto, toggleTheme, setAutoTheme }) {
+  const actionItems = [
+    {
+      id: 'act-email',
+      label: 'Copy Email Address',
+      description: PERSONAL.email,
+      icon: Copy,
+      action: onCopyEmail,
+    },
+    {
+      id: 'act-guitar',
+      label: 'Launch Kinetic Strings & Drums',
+      description: 'Interactive Web Audio synthesizer & live notation',
+      icon: Music,
+      action: onGuitarOpen,
+    },
+    PERSONAL.github && {
+      id: 'act-github',
+      label: 'View GitHub Profile',
+      description: `${PERSONAL.githubHandle} — open in new tab`,
+      icon: Github,
+      action: () => window.open(PERSONAL.github, '_blank', 'noopener,noreferrer'),
+    },
+    PERSONAL.linkedin && {
+      id: 'act-linkedin',
+      label: 'View LinkedIn Profile',
+      description: `${PERSONAL.linkedinHandle} — open in new tab`,
+      icon: Linkedin,
+      action: () => window.open(PERSONAL.linkedin, '_blank', 'noopener,noreferrer'),
+    },
+    PERSONAL.twitter && {
+      id: 'act-twitter',
+      label: 'View X Profile',
+      description: `${PERSONAL.twitter.replace(/^https?:\/\//, '')} — open in new tab`,
+      icon: Globe,
+      action: () => window.open(PERSONAL.twitter, '_blank', 'noopener,noreferrer'),
+    },
+  ].filter(Boolean);
+
   return [
     {
       group: 'NAVIGATE',
@@ -89,42 +125,14 @@ function buildCommands({ onCopyEmail, onGuitarOpen, onProjectOpen, theme, isAuto
         id: `proj-${p.id}`,
         label: p.title,
         description: `${p.category} — ${p.subtitle}`,
+        keywords: `${p.year || ''} ${(p.stack || []).join(' ')}`,
         icon: Layers,
         action: () => onProjectOpen(p),
       })),
     },
     {
       group: 'ACTIONS',
-      items: [
-        {
-          id: 'act-email',
-          label: 'Copy Email Address',
-          description: PERSONAL.email,
-          icon: Copy,
-          action: onCopyEmail,
-        },
-        {
-          id: 'act-guitar',
-          label: 'Launch Kinetic Strings & Drums',
-          description: 'Interactive Web Audio synthesizer & live notation',
-          icon: Music,
-          action: onGuitarOpen,
-        },
-        {
-          id: 'act-github',
-          label: 'View GitHub Profile',
-          description: 'sammy-dev-001 — open in new tab',
-          icon: Github,
-          action: () => window.open(PERSONAL.github, '_blank', 'noopener,noreferrer'),
-        },
-        {
-          id: 'act-linkedin',
-          label: 'View LinkedIn Profile',
-          description: 'ayomide-daniyan-6a4233447 — open in new tab',
-          icon: Linkedin,
-          action: () => window.open(PERSONAL.linkedin, '_blank', 'noopener,noreferrer'),
-        },
-      ],
+      items: actionItems,
     },
   ];
 }
@@ -158,6 +166,7 @@ export default function CommandPalette({
           (item) =>
             item.label.toLowerCase().includes(q) ||
             item.description.toLowerCase().includes(q) ||
+            (item.keywords && item.keywords.toLowerCase().includes(q)) ||
             group.group.toLowerCase().includes(q)
         ),
       }))
@@ -214,10 +223,6 @@ export default function CommandPalette({
             onClose();
           }
           break;
-        case 'Escape':
-          e.preventDefault();
-          onClose();
-          break;
         default:
           break;
       }
@@ -240,6 +245,9 @@ export default function CommandPalette({
       {isOpen && (
         <motion.div
           key="cmd-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command palette"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -277,7 +285,7 @@ export default function CommandPalette({
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type a command or search..."
+                placeholder="Type a command, project, or tech stack..."
                 aria-label="Search commands"
                 className="w-full bg-transparent border-none outline-none text-sm font-sans"
                 style={{
@@ -395,7 +403,7 @@ export default function CommandPalette({
                 <span>↵ select</span>
                 <span>esc close</span>
               </div>
-              <span className="hidden sm:inline">Ayomide Daniyan Portfolio</span>
+              <span className="hidden sm:inline">{PERSONAL.name} Portfolio</span>
             </div>
           </motion.div>
         </motion.div>

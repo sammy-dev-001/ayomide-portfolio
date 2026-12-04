@@ -1,6 +1,25 @@
-import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react';
+import { Github, Linkedin, Mail, ArrowUp, Crown } from 'lucide-react';
 import { PERSONAL } from '../data/portfolio';
 import { useLagosTime } from '../hooks/useLagosTime';
+
+function XIcon({ size = 15 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 4l16 16" />
+      <path d="M20 4L4 20" />
+    </svg>
+  );
+}
 
 export default function Footer({ onCopyEmail }) {
   const time = useLagosTime();
@@ -10,16 +29,22 @@ export default function Footer({ onCopyEmail }) {
   };
 
   const socialLinks = [
-    {
+    PERSONAL.github && {
       icon: <Github size={16} strokeWidth={1.75} />,
-      href: PERSONAL?.github || 'https://github.com/sammy-dev-001',
+      href: PERSONAL.github,
       label: 'GitHub Profile',
       onClick: null,
     },
-    {
+    PERSONAL.linkedin && {
       icon: <Linkedin size={16} strokeWidth={1.75} />,
-      href: PERSONAL?.linkedin || 'https://linkedin.com/in/ayomide-daniyan-6a4233447',
+      href: PERSONAL.linkedin,
       label: 'LinkedIn Profile',
+      onClick: null,
+    },
+    PERSONAL.twitter && {
+      icon: <XIcon size={15} />,
+      href: PERSONAL.twitter,
+      label: 'X Profile',
       onClick: null,
     },
     {
@@ -28,7 +53,7 @@ export default function Footer({ onCopyEmail }) {
       label: 'Copy Email',
       onClick: onCopyEmail,
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <footer
@@ -45,13 +70,19 @@ export default function Footer({ onCopyEmail }) {
             className="font-mono text-xs font-semibold tracking-widest uppercase mb-1"
             style={{ color: 'var(--ink)' }}
           >
-            AYOMIDE DANIYAN
+            {PERSONAL.name}
           </span>
           <p
-            className="text-xs sm:text-sm font-sans italic"
+            className="inline-flex items-center justify-center md:justify-start gap-1.5 text-xs sm:text-sm font-sans italic"
             style={{ color: 'var(--muted)' }}
           >
-            &ldquo;{PERSONAL.quote}&rdquo;
+            <span>{PERSONAL.quote}</span>
+            <Crown
+              size={14}
+              strokeWidth={1.75}
+              style={{ color: 'var(--accent)', flexShrink: 0 }}
+              aria-hidden="true"
+            />
           </p>
         </div>
 
@@ -66,7 +97,7 @@ export default function Footer({ onCopyEmail }) {
             }}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-status" />
-            <span>Lagos, NG • {time} WAT</span>
+            <span>{PERSONAL.locationShort} • {time} WAT</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -79,7 +110,7 @@ export default function Footer({ onCopyEmail }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="touch-target p-2 rounded transition-colors duration-150"
+                    className="touch-target p-2 rounded transition-colors duration-150 hover:border-accent"
                     style={{
                       background: 'var(--surface)',
                       border: '1px solid var(--border)',
@@ -95,7 +126,7 @@ export default function Footer({ onCopyEmail }) {
                   key={idx}
                   onClick={s.onClick}
                   aria-label={s.label}
-                  className="touch-target p-2 rounded transition-colors duration-150 cursor-pointer"
+                  className="touch-target p-2 rounded transition-colors duration-150 cursor-pointer hover:border-accent"
                   style={{
                     background: 'var(--surface)',
                     border: '1px solid var(--border)',

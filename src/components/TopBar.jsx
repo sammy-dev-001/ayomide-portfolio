@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Github, Linkedin, Mail, Menu, X, Sun, Moon, Search, Sparkles } from 'lucide-react';
+import { Github, Linkedin, Mail, Menu, X, Sun, Moon, Search } from 'lucide-react';
 import { useLagosTime } from '../hooks/useLagosTime';
 import { useTheme } from '../context/ThemeContext';
 import { NAV_LINKS, PERSONAL } from '../data/portfolio';
@@ -40,15 +40,6 @@ export default function TopBar({ onCmdOpen, mobileNavOpen, setMobileNavOpen }) {
     return () => window.removeEventListener('resize', onResize);
   }, [setMobileNavOpen]);
 
-  // Lock body scroll when mobile menu is open
-  useEffect(() => {
-    if (mobileNavOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-  }, [mobileNavOpen]);
-
   const scrollTo = (id) => {
     const el = document.querySelector(`#${id}`);
     if (el) {
@@ -80,7 +71,7 @@ export default function TopBar({ onCmdOpen, mobileNavOpen, setMobileNavOpen }) {
               className="font-mono text-xs font-semibold tracking-widest uppercase transition-colors duration-200"
               style={{ color: 'var(--ink)' }}
             >
-              AYOMIDE DANIYAN
+              {PERSONAL.name}
             </span>
           </button>
 
@@ -369,6 +360,25 @@ export default function TopBar({ onCmdOpen, mobileNavOpen, setMobileNavOpen }) {
                     }}
                   >
                     <Linkedin size={18} strokeWidth={1.75} />
+                  </a>
+                )}
+                {PERSONAL?.twitter && (
+                  <a
+                    href={PERSONAL.twitter}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="X Profile"
+                    className="touch-target p-2 rounded transition-colors"
+                    style={{
+                      color: 'var(--muted)',
+                      border: '1px solid var(--border)',
+                      background: 'var(--surface)',
+                    }}
+                  >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 4l16 16" />
+                      <path d="M20 4L4 20" />
+                    </svg>
                   </a>
                 )}
                 {PERSONAL?.email && (

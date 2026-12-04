@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CREDENTIALS } from '../data/portfolio';
+import { CREDENTIALS, PERSONAL } from '../data/portfolio';
 import { Award, GraduationCap, Globe, Mic, Music, Camera } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -55,7 +55,7 @@ function EditorialPortrait({ cardRef }) {
           </span>
         </div>
         <span className="font-mono text-[9px] tracking-wider" style={{ color: 'var(--muted)' }}>
-          6.5244° N, 3.3792° E
+          {PERSONAL.coords}
         </span>
       </div>
 
@@ -69,10 +69,11 @@ function EditorialPortrait({ cardRef }) {
       >
         {!imgError ? (
           <img
-            src="/images/ayomide.jpg"
-            alt="Ayomide Daniyan — Software Engineer & Builder"
+            src="/images/ayomide.jpg?v=2"
+            alt={`${PERSONAL.name} — Software Engineer & Builder`}
             onError={() => setImgError(true)}
             className="w-full h-full object-cover transition-all duration-500 ease-out md:grayscale md:hover:grayscale-0 md:hover:scale-[1.02]"
+            style={{ objectPosition: 'center 30%' }}
             loading="lazy"
           />
         ) : (
@@ -95,10 +96,10 @@ function EditorialPortrait({ cardRef }) {
             </div>
 
             <span className="font-mono text-sm font-bold tracking-widest uppercase" style={{ color: 'var(--ink)' }}>
-              AYOMIDE DANIYAN
+              {PERSONAL.name}
             </span>
             <span className="font-mono text-[10px] tracking-wider uppercase mt-1" style={{ color: 'var(--muted)' }}>
-              BUILDER • LAGOS, NG
+              BUILDER • {PERSONAL.locationShort}
             </span>
           </div>
         )}
@@ -115,7 +116,7 @@ function EditorialPortrait({ cardRef }) {
       {/* Editorial Caption Below */}
       <div className="pt-3.5 mt-3 border-t flex flex-col gap-0.5" style={{ borderColor: 'var(--border)' }}>
         <p className="font-mono text-[10px] font-semibold tracking-wider uppercase" style={{ color: 'var(--ink)' }}>
-          FIG. 01 — AYOMIDE DANIYAN / LAGOS, NG
+          FIG. 01 — {PERSONAL.name} / {PERSONAL.locationShort}
         </p>
         <p className="font-mono text-[9px] uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
           SOFTWARE ENGINEER &amp; PRODUCT BUILDER
@@ -200,8 +201,8 @@ function CreativeSignalCard({ onGuitarOpen, cardRef }) {
         <span className="section-label">BEYOND THE CODE</span>
 
         <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
-          When not shipping software, Ayomide frames shots and edits video — trained visual
-          storytelling and pacing that sharpens design instincts, product clarity, and UI polish on
+          When I&apos;m not shipping software, I frame shots and edit video — trained visual
+          storytelling and pacing that sharpen my design instincts, product clarity, and UI polish on
           every build.
         </p>
 
@@ -222,7 +223,7 @@ function CreativeSignalCard({ onGuitarOpen, cardRef }) {
         <span className="section-label">PLAYABLE SYNTHESIS</span>
 
         <p className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-          893-line browser instrument built entirely on the Canvas &amp; Web Audio APIs. Standard
+          1,025-line browser instrument built entirely on the Canvas &amp; Web Audio APIs. Standard
           guitar tuning, physics-spring strings, live staff notation — zero external dependencies.
         </p>
 

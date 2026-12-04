@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { STACK } from '../data/portfolio';
+import { STACK, PROJECTS } from '../data/portfolio';
 
 gsap.registerPlugin(ScrollTrigger);
 
 /* ─── Stat data ─────────────────────────────────────── */
 const STATS = [
-  { value: '5+', label: 'Production projects' },
-  { value: '15+', label: 'Libraries & tools shipped' },
+  { value: `${PROJECTS.length}+`, label: 'Production projects' },
+  { value: '20+', label: 'Libraries & tools shipped' },
   { value: '2024—', label: 'Active since' },
 ];
 
@@ -41,10 +41,15 @@ export default function Stack() {
   useEffect(() => {
     const mm = gsap.matchMedia();
 
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const ctx = gsap.context(() => {
-        // Desktop reveal
-        mm.add('(min-width: 768px)', () => {
+    mm.add(
+      {
+        isDesktop: '(prefers-reduced-motion: no-preference) and (min-width: 768px)',
+        isMobile: '(prefers-reduced-motion: no-preference) and (max-width: 767px)',
+      },
+      (context) => {
+        const { isDesktop, isMobile } = context.conditions;
+
+        if (isDesktop) {
           gsap.fromTo(
             leftRef.current,
             { x: -24, opacity: 0 },
@@ -73,10 +78,7 @@ export default function Stack() {
               },
             }
           );
-        });
-
-        // Mobile reveal
-        mm.add('(max-width: 767px)', () => {
+        } else if (isMobile) {
           gsap.fromTo(
             [leftRef.current, rightRef.current],
             { y: 20, opacity: 0 },
@@ -92,11 +94,10 @@ export default function Stack() {
               },
             }
           );
-        });
-      }, sectionRef);
-
-      return () => ctx.revert();
-    });
+        }
+      },
+      sectionRef
+    );
 
     return () => mm.revert();
   }, []);

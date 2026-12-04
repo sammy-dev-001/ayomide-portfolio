@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, ExternalLink, Github, Smartphone, ArrowRight } from 'lucide-react';
+import { X, ExternalLink, Github, Smartphone, Music } from 'lucide-react';
+import ProjectMedia from './ProjectMedia';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -24,24 +24,7 @@ function SectionLabel({ children }) {
   );
 }
 
-function DrawerContent({ project, onClose }) {
-  // Lock body scroll while open
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, []);
-
-  // Close on Escape
-  useEffect(() => {
-    const handler = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [onClose]);
-
+function DrawerContent({ project, onClose, onGuitarOpen }) {
   return (
     <>
       {/* Backdrop overlay */}
@@ -63,6 +46,9 @@ function DrawerContent({ project, onClose }) {
       {/* Drawer Container: Responsive bottom sheet on mobile, slide-in from right on desktop */}
       <motion.aside
         key="drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="drawer-project-title"
         initial={{ y: '100%', opacity: 0.5 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: '100%', opacity: 0 }}
@@ -81,10 +67,18 @@ function DrawerContent({ project, onClose }) {
             borderColor: 'var(--border)',
           }}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent)' }}>
               {project.index}
             </span>
+            {project.year && (
+              <>
+                <span className="w-1 h-1 rounded-full bg-muted opacity-40" />
+                <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>
+                  {project.year}
+                </span>
+              </>
+            )}
             <span className="w-1 h-1 rounded-full bg-muted opacity-40" />
             <span className="font-mono text-xs uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
               {project.category}
@@ -108,8 +102,9 @@ function DrawerContent({ project, onClose }) {
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-6 py-6 md:px-8 md:py-8">
           {/* Title & Subtitle */}
-          <div className="mb-6">
+          <div className="mb-5">
             <h2
+              id="drawer-project-title"
               className="text-2xl md:text-3xl font-extrabold tracking-tight mb-2 font-sans"
               style={{ color: 'var(--ink)' }}
             >
@@ -119,6 +114,49 @@ function DrawerContent({ project, onClose }) {
               {project.subtitle}
             </p>
           </div>
+
+          {/* Product Reference Image */}
+          <div
+            className="w-full aspect-[16/10] rounded-sm overflow-hidden mb-4 border"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <ProjectMedia project={project} priority />
+          </div>
+
+          {/* Individual reference screens */}
+          {project.gallery?.length > 0 && (
+            <div className="mb-5">
+              <SectionLabel>REFERENCE SCREENS</SectionLabel>
+              <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
+                {project.gallery.map((src, i) => (
+                  <a
+                    key={src}
+                    href={src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`Open ${project.title} screen ${i + 1}`}
+                    className="group/thumb relative flex-shrink-0 w-24 sm:w-28 rounded-sm overflow-hidden border"
+                    style={{ borderColor: 'var(--border)', background: 'var(--surface-subtle)' }}
+                  >
+                    <img
+                      src={src}
+                      alt={`${project.title} screen ${i + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full aspect-[9/19] object-cover transition-transform duration-300 group-hover/thumb:scale-105"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Summary */}
+          {project.summary && (
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+              {project.summary}
+            </p>
+          )}
 
           <Divider />
 
@@ -135,7 +173,7 @@ function DrawerContent({ project, onClose }) {
           {/* Key Engineering Decisions */}
           {project.decisions && project.decisions.length > 0 && (
             <div className="mb-6">
-              <SectionLabel>KEY ARCHITECTURAL & ENGINEERING DECISIONS</SectionLabel>
+              <SectionLabel>KEY ARCHITECTURAL &amp; ENGINEERING DECISIONS</SectionLabel>
               <div className="space-y-3.5 mt-3">
                 {project.decisions.map((decision, idx) => (
                   <div key={idx} className="flex gap-3 text-sm leading-relaxed">
@@ -143,7 +181,7 @@ function DrawerContent({ project, onClose }) {
                       className="font-mono text-xs font-semibold flex-shrink-0 mt-0.5"
                       style={{ color: 'var(--accent)' }}
                     >
-                      0{idx + 1}.
+                      {String(idx + 1).padStart(2, '0')}.
                     </span>
                     <span style={{ color: 'var(--ink)', opacity: 0.85 }}>{decision}</span>
                   </div>
@@ -179,7 +217,7 @@ function DrawerContent({ project, onClose }) {
           {/* Features */}
           {project.features && (
             <div className="mb-6">
-              <SectionLabel>CORE HIGHLIGHTS & DELIVERABLES</SectionLabel>
+              <SectionLabel>CORE HIGHLIGHTS &amp; DELIVERABLES</SectionLabel>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                 {project.features.map((f, i) => (
                   <div
@@ -191,7 +229,7 @@ function DrawerContent({ project, onClose }) {
                       color: 'var(--muted)',
                     }}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--accent)' }} />
+                    <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: 'var(--accent)' }} />
                     <span className="truncate">{f}</span>
                   </div>
                 ))}
@@ -208,7 +246,16 @@ function DrawerContent({ project, onClose }) {
             borderColor: 'var(--border)',
           }}
         >
-          {project.mobileOnly ? (
+          {project.embedded && onGuitarOpen ? (
+            <button
+              type="button"
+              onClick={onGuitarOpen}
+              className="btn-primary touch-target text-xs sm:text-sm font-semibold rounded px-5 py-2.5 font-sans cursor-pointer"
+            >
+              <Music size={15} strokeWidth={1.75} />
+              <span>{project.liveLabel || 'Launch Interactive Synth'}</span>
+            </button>
+          ) : project.mobileOnly ? (
             <div
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded font-mono text-xs"
               style={{
@@ -219,7 +266,7 @@ function DrawerContent({ project, onClose }) {
               }}
             >
               <Smartphone size={15} strokeWidth={1.75} />
-              <span>Cross-platform Mobile (iOS &amp; Android via EAS)</span>
+              <span>Cross-platform Mobile ({project.liveLabel || 'iOS & Android via EAS'})</span>
             </div>
           ) : (
             project.live && (
@@ -252,10 +299,17 @@ function DrawerContent({ project, onClose }) {
   );
 }
 
-export default function CaseStudyDrawer({ project, onClose }) {
+export default function CaseStudyDrawer({ project, onClose, onGuitarOpen }) {
   return (
     <AnimatePresence>
-      {project && <DrawerContent key={project.id} project={project} onClose={onClose} />}
+      {project && (
+        <DrawerContent
+          key={project.id}
+          project={project}
+          onClose={onClose}
+          onGuitarOpen={onGuitarOpen}
+        />
+      )}
     </AnimatePresence>
   );
 }
