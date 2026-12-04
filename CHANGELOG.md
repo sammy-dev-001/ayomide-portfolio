@@ -59,3 +59,8 @@ All notable changes and outstanding work for the Ayomide Daniyan portfolio.
 - The contact endpoint needs `WEB3FORMS_ACCESS_KEY` in Vercel Production/Preview environments.
 - Use `vercel dev` to test the form locally; plain `npm run dev` does not serve `api/contact.js`.
 - Project source captures live in `design-source/` locally and are intentionally excluded from Git.
+- As of 2026-12-04, production is still serving the previous build
+  (`index-Bo_kZTYL.js`) after commit `73cfed4` was pushed. Trigger a Vercel deployment once the
+  project is relinked or the Git integration is connected.
+- The current local Vercel CLI account is not authorized for the linked project, so a manual
+  `vercel --prod` deploy needs the correct account/team or a dashboard deploy.
